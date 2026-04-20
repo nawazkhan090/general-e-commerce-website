@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Raleway:wght@200;300;400;500;600;700&display=swap');
@@ -29,7 +29,7 @@ nav,main,#toastArea{position:relative;z-index:10}
 nav{
   position:sticky;top:0;z-index:500;
   height:var(--nav-h);display:flex;align-items:center;padding:0 3rem;gap:1.8rem;
-  background:rgba(5,4,10,0.92);backdrop-filter:blur(30px) saturate(180%);
+  background:rgba(5,4,10,0.95);backdrop-filter:blur(30px) saturate(180%);
   border-bottom:1px solid var(--border);
 }
 nav::after{content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0.4}
@@ -68,7 +68,8 @@ nav::after{content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;bac
 .sditem:hover{background:rgba(201,169,110,0.06)}
 .sditem img{width:42px;height:42px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;min-width:42px;min-height:42px}
 
-.nav-actions{display:flex;gap:0.5rem;align-items:center;flex-shrink:0}
+/* desktop actions */
+.nav-actions{display:flex;gap:0.5rem;align-items:center;flex-shrink:0;margin-left:auto}
 .icobtn{
   position:relative;background:none;border:1px solid var(--border);
   border-radius:50%;width:38px;height:38px;display:flex;align-items:center;
@@ -80,23 +81,83 @@ nav::after{content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;bac
 .acc-btn{background:none;border:1px solid var(--border);color:rgba(245,237,224,0.55);padding:0 0.9rem;height:36px;font-size:0.56rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:all 0.35s}
 .acc-btn:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(201,169,110,0.15)}
 
-/* hamburger */
-.ham-btn{display:none;background:none;border:1px solid var(--border);color:var(--gold);width:38px;height:38px;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0;transition:all 0.3s}
-.ham-btn:hover{border-color:var(--gold);background:rgba(201,169,110,0.1)}
+/* ── MOBILE NAV ICONS (compact, no circle borders) ── */
+.mob-icon-btn{
+  display:none;
+  position:relative;background:none;border:none;
+  color:var(--gold);font-size:18px;cursor:pointer;
+  padding:6px;line-height:1;transition:opacity 0.25s;flex-shrink:0;
+}
+.mob-icon-btn:active{opacity:0.6}
+.mob-icon-btn .badge{top:-3px;right:-3px;width:14px;height:14px;font-size:7px}
+
+/* hamburger — minimal, no border box */
+.ham-btn{
+  display:none;background:none;border:none;
+  color:var(--gold);padding:6px;cursor:pointer;flex-shrink:0;
+  transition:opacity 0.25s;line-height:1;
+}
+.ham-btn:active{opacity:0.6}
+.ham-icon{display:flex;flex-direction:column;gap:4px;width:20px}
+.ham-icon span{display:block;height:1.5px;background:var(--gold);transition:all 0.35s;transform-origin:center}
+.ham-open .ham-icon span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.ham-open .ham-icon span:nth-child(2){opacity:0;transform:scaleX(0)}
+.ham-open .ham-icon span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+
+/* ── MOBILE MENU DRAWER ── */
 .mob-menu{
   display:none;position:fixed;inset:0;top:var(--nav-h);z-index:490;
-  background:rgba(5,4,10,0.98);backdrop-filter:blur(30px);
-  flex-direction:column;padding:2rem 2.5rem;gap:0;
+  background:rgba(5,4,10,0.98);backdrop-filter:blur(40px);
+  flex-direction:column;gap:0;
   border-top:1px solid var(--border);
-  animation:slideDown 0.35s cubic-bezier(0.34,1.2,0.64,1);
+  animation:slideDown 0.3s cubic-bezier(0.22,1,0.36,1);
   overflow-y:auto;
 }
 .mob-menu.open{display:flex}
-.mob-nav-btn{background:none;border:none;border-bottom:1px solid var(--border);color:rgba(245,237,224,0.5);font-size:1.1rem;letter-spacing:0.2em;text-transform:uppercase;padding:1.2rem 0;cursor:pointer;text-align:left;transition:all 0.3s;font-family:'Raleway',sans-serif;font-weight:400;width:100%}
-.mob-nav-btn:hover{color:var(--gold);padding-left:0.5rem}
-.mob-search{margin-bottom:1.5rem;display:flex;align-items:center;background:rgba(10,8,18,0.8);border:1px solid var(--border);padding:0.7rem 1rem;gap:0.6rem}
-.mob-search input{flex:1;background:none;border:none;color:var(--text);font-size:0.85rem;outline:none;font-family:'Raleway',sans-serif}
-.mob-actions{display:flex;gap:0.75rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+
+/* search inside drawer */
+.mob-search{
+  display:flex;align-items:center;gap:0.7rem;
+  margin:1.5rem 1.5rem 0.5rem;
+  background:rgba(10,8,18,0.8);border:1px solid var(--border);
+  padding:0.75rem 1rem;
+}
+.mob-search input{
+  flex:1;background:none;border:none;color:var(--text);
+  font-size:0.88rem;outline:none;font-family:'Raleway',sans-serif;
+  letter-spacing:0.04em;
+}
+.mob-search input::placeholder{color:var(--text3);font-size:0.82rem}
+
+/* nav links in drawer */
+.mob-nav-btn{
+  background:none;border:none;border-bottom:1px solid var(--border);
+  color:rgba(245,237,224,0.55);
+  font-size:0.78rem;letter-spacing:0.28em;text-transform:uppercase;
+  padding:1.05rem 1.5rem;cursor:pointer;text-align:left;
+  transition:all 0.25s;font-family:'Raleway',sans-serif;font-weight:500;
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+}
+.mob-nav-btn::after{content:'›';color:var(--gold3);font-size:1rem;transition:transform 0.25s}
+.mob-nav-btn:hover{color:var(--gold);background:rgba(201,169,110,0.04);padding-left:2rem}
+.mob-nav-btn:hover::after{transform:translateX(4px);color:var(--gold)}
+
+/* quick actions row at bottom of drawer */
+.mob-quick{
+  display:flex;gap:0;margin-top:auto;
+  border-top:1px solid var(--border);
+}
+.mob-quick-btn{
+  flex:1;background:none;border:none;border-right:1px solid var(--border);
+  color:rgba(245,237,224,0.45);padding:1.1rem 0.5rem;
+  font-size:0.56rem;letter-spacing:0.18em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.25s;font-family:'Raleway',sans-serif;
+  display:flex;flex-direction:column;align-items:center;gap:0.35rem;
+}
+.mob-quick-btn:last-child{border-right:none}
+.mob-quick-btn span:first-child{font-size:1.15rem}
+.mob-quick-btn:hover{color:var(--gold);background:rgba(201,169,110,0.05)}
+.mob-actions{display:none}
 
 /* ── TOAST ── */
 #toastArea{position:fixed;bottom:2rem;right:2rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none}
@@ -545,12 +606,6 @@ nav::after{content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;bac
   .footer-map-info{padding:2rem}
   .footer-map-embed{min-height:220px}
 }
-@media(max-width:640px){
-  .footer-map-strip{margin:0 -1.2rem}
-  .footer-map-info{padding:1.5rem 1.2rem}
-  .footer-map-embed{min-height:200px}
-  .footer-bot{padding-left:0;padding-right:0}
-}
 
 /* ── PAGE TRANSITIONS ── */
 .page-enter{animation:fadeUp 0.55s cubic-bezier(0.34,1.2,0.64,1)}
@@ -576,16 +631,17 @@ nav::after{content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;bac
 @keyframes rotateRing{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
 
-/* ════════════════════════════════════════
-   MOBILE RESPONSIVE  ≤ 1024px
-   ════════════════════════════════════════ */
+/* TABLET <= 1024px */
 @media(max-width:1024px){
-  :root{--nav-h:64px}
-  nav{padding:0 1.5rem;gap:1rem}
+  :root{--nav-h:58px}
+  nav{padding:0 1.2rem;gap:0.6rem}
   .nav-links{display:none}
   .search-bar{display:none}
-  .acc-btn{display:none}
+  .acc-btn{display:none!important}
+  .nav-actions .icobtn{display:none!important}
+  .mob-icon-btn{display:flex;align-items:center;justify-content:center}
   .ham-btn{display:flex}
+  .nav-actions{gap:0.15rem}
   
   .hero{grid-template-columns:1fr;padding:3.5rem 2rem 3rem;gap:2.5rem;min-height:auto;text-align:center}
   .hero-h1{font-size:clamp(2.5rem,7vw,4rem)}
@@ -651,9 +707,16 @@ nav::after{content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;bac
 }
 
 @media(max-width:640px){
-  :root{--nav-h:58px}
-  nav{padding:0 1rem;gap:0.75rem}
-  .logo{font-size:1.2rem;letter-spacing:0.25em}
+  :root{--nav-h:56px}
+  nav{padding:0 0.9rem;gap:0.35rem}
+  .logo{font-size:1.1rem;letter-spacing:0.22em}
+  .mob-icon-btn{font-size:16px;padding:5px}
+  .ham-btn{padding:5px}
+  .ham-icon{width:18px;gap:3.5px}
+  .footer-map-strip{margin:0 -1.2rem;grid-template-columns:1fr}
+  .footer-map-info{padding:1.5rem 1.2rem}
+  .footer-map-embed{min-height:200px}
+  .footer-bot{padding-left:0;padding-right:0}
   
   .hero{padding:2.5rem 1.2rem 2rem;gap:2rem}
   .hero-h1{font-size:clamp(2.2rem,10vw,3rem)}
@@ -940,20 +1003,31 @@ function Navbar({ page, go, cart, wishlist, toast }) {
             ◈{cartCount>0&&<span className="badge">{cartCount}</span>}
           </button>
           <button className="acc-btn" onClick={()=>go('account')}>Account</button>
-          <button className="ham-btn" onClick={()=>setMobOpen(o=>!o)} aria-label="Menu">
-            {mobOpen ? '✕' : '☰'}
+          <button className="mob-icon-btn" onClick={()=>go('wishlist')} aria-label="Wishlist">
+            ♡{wishlist.length>0&&<span className="badge">{wishlist.length}</span>}
+          </button>
+          <button className="mob-icon-btn" onClick={()=>go('cart')} aria-label="Cart">
+            ◈{cartCount>0&&<span className="badge">{cartCount}</span>}
+          </button>
+          <button className={`ham-btn${mobOpen?' ham-open':''}`} onClick={()=>setMobOpen(o=>!o)} aria-label="Menu">
+            <div className="ham-icon"><span/><span/><span/></div>
           </button>
         </div>
       </nav>
       {mobOpen && (
         <div className="mob-menu open">
           <div className="mob-search">
-            <span style={{color:'var(--gold)',fontSize:'11px'}}>✦</span>
-            <input placeholder="Search the collection…" onChange={e=>{if(e.target.value.length>1){const res=PRODUCTS.filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase())).slice(0,1);if(res.length){navGo('shop');}}}} style={{flex:1,background:'none',border:'none',color:'var(--text)',fontSize:'0.85rem',outline:'none',fontFamily:'Raleway,sans-serif'}}/>
+            <span style={{color:'var(--gold)',fontSize:'11px'}}>❆</span>
+            <input placeholder="Search…" style={{flex:1,background:'none',border:'none',color:'var(--text)',fontSize:'0.85rem',outline:'none',fontFamily:'Raleway,sans-serif'}}/>
           </div>
-          {[['Atelier','home'],['Collection','shop'],['Wishlist','wishlist'],['Concierge','contact'],['Account','account'],['Cart','cart']].map(([l,p])=>(
+          {[['Atelier','home'],['Collection','shop'],['Wishlist','wishlist'],['Concierge','contact'],['Account','account']].map(([l,p])=>(
             <button key={l} className="mob-nav-btn" onClick={()=>navGo(p)}>{l}</button>
           ))}
+          <div className="mob-quick">
+            <button className="mob-quick-btn" onClick={()=>navGo('cart')}><span>◈</span><span>Cart{cartCount>0?` (${cartCount})`:''}</span></button>
+            <button className="mob-quick-btn" onClick={()=>navGo('wishlist')}><span>♡</span><span>Saved{wishlist.length>0?` (${wishlist.length})`:''}</span></button>
+            <button className="mob-quick-btn" onClick={()=>navGo('account')}><span>◎</span><span>Account</span></button>
+          </div>
         </div>
       )}
     </>
@@ -1794,7 +1868,6 @@ function CareersPage({ toast }) {
 }
 
 // ── App Root ───────────────────────────────────────────────────────────────
-import React from 'react';
 export default function App() {
   useCSS();
   const [page, setPage] = useState('login');
